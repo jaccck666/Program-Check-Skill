@@ -21,6 +21,7 @@
 - SKILL.md description 加单引号，修复 YAML「冒号+空格」解析风险
 - install.sh customSkillDirs 解析误取键名、且不支持多行 JSON（改为 awk 解析）
 - install.sh 复制/链接失败不再误报「已复制」（显式判错并退出）
+- install.sh `local a=1 b=$a` 在 `set -u` 下展开为 unbound variable（拆分为独立 local 语句）
 
 ## [0.1.0] - 2026-12-06
 

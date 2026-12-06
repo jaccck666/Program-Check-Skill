@@ -66,7 +66,9 @@ cfg_skills_path() {
 
 # DSH：解析 config.json 里 customSkillDirs 数组的第一个路径（容忍跨行，跳过键名本身）
 dsh_custom_dirs() {
-  local dsh_home="${DSH_HOME:-$HOME/.dsh}" cfg="$dsh_home/config.json" p
+  local dsh_home="${DSH_HOME:-$HOME/.dsh}"
+  local cfg="$dsh_home/config.json"
+  local p
   [ -f "$cfg" ] || return 1
   p="$(awk '
     /"customSkillDirs"/ {
@@ -122,7 +124,8 @@ codex_version() { command -v codex >/dev/null 2>&1 && codex --version 2>/dev/nul
 
 # ---------- 安装 ----------
 install_to() {
-  local root="$1" dest="$root/$SKILL_NAME"
+  local root="$1"
+  local dest="$root/$SKILL_NAME"
   if [ -e "$dest" ] && [ "$FORCE" -ne 1 ]; then warn "已存在，跳过（--force 覆盖）: $dest"; return 0; fi
   rm -rf "$dest"
   if [ "$LINK" -eq 1 ]; then

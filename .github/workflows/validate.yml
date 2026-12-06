@@ -19,3 +19,5 @@ jobs:
           test -f /tmp/skills-smoke/program-global-checker/references/rubric.md
           test -f /tmp/skills-smoke/program-global-checker/references/coverage.md
           echo "install.sh 冒烟测试通过"
+      - name: 探测冒烟测试（覆盖 dsh_dir / dsh_custom_dirs 路径）
+        run: bash install.sh --list --agent dsh
