@@ -97,6 +97,11 @@ git clone https://github.com/jaccck666/Program-Check-Skill.git <你的 skills �
 
 Agent 会加载本 skill，按 6 阶段流程执行，最终在对话里给出结构化检验报告。
 
+## 开发与校验
+
+- 完整性校验：`bash scripts/validate.sh`（校验 frontmatter、引用文件存在性、脚本语法与 BOM）。
+- CI：`.github/workflows/validate.yml` 在 push / PR 时自动跑校验 + 安装冒烟测试。
+
 ## 许可证
 
 MIT

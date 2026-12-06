@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $SkillName = 'program-global-checker'
 $SrcDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Home = $env:USERPROFILE
+$UserHome = $env:USERPROFILE
 
 function Info { param($m) Write-Host "[info] $m" -ForegroundColor Cyan }
 function Ok   { param($m) Write-Host "[ ok ] $m" -ForegroundColor Green }
@@ -50,7 +50,7 @@ function Cfg-SkillsPath {
           $hash = $rhs.IndexOf('#')
           if ($hash -ge 0) { $rhs = $rhs.Substring(0, $hash) }
           $p = $rhs.Trim().Trim([char]34, [char]39)
-          if ($p) { return $p.Replace('~/', "$Home/") }
+          if ($p) { return $p.Replace('~/', "$UserHome/") }
         }
       }
     }
@@ -59,7 +59,7 @@ function Cfg-SkillsPath {
 }
 
 function Dsh-CustomDirs {
-  $dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { "$Home\.dsh" }
+  $dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { "$UserHome\.dsh" }
   $cfg = Join-Path $dshHome 'config.json'
   if (Test-Path -PathType Leaf $cfg) {
     try {
@@ -74,40 +74,40 @@ function Dsh-CustomDirs {
 
 function Codex-Dir {
   if ($env:CODEX_SKILLS_DIR) { return $env:CODEX_SKILLS_DIR }
-  $p = Cfg-SkillsPath "$Home\.codex\config.toml", "$env:APPDATA\codex\config.toml"
+  $p = Cfg-SkillsPath "$UserHome\.codex\config.toml", "$env:APPDATA\codex\config.toml"
   if ($p) { return $p }
   $pr = Get-ProjectRoot
-  $cands = @("$Home\.codex\skills", "$env:APPDATA\codex\skills", "$env:LOCALAPPDATA\codex\skills", "$Home\.agents\skills")
+  $cands = @("$UserHome\.codex\skills", "$env:APPDATA\codex\skills", "$env:LOCALAPPDATA\codex\skills", "$UserHome\.agents\skills")
   if ($pr) { $cands += "$pr\.codex\skills" }
   $p = First-Existing $cands
   if ($p) { return $p }
-  return "$Home\.codex\skills"
+  return "$UserHome\.codex\skills"
 }
 function Dsh-Dir {
   if ($env:DSH_SKILLS_DIR) { return $env:DSH_SKILLS_DIR }
-  $dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { "$Home\.dsh" }
+  $dshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { "$UserHome\.dsh" }
   $p = Dsh-CustomDirs
   if ($p) { return $p }
   $pr = Get-ProjectRoot
-  $cands = @("$dshHome\skills", "$Home\.dsh\skills", "$Home\.agents\skills")
+  $cands = @("$dshHome\skills", "$UserHome\.dsh\skills", "$UserHome\.agents\skills")
   if ($pr) { $cands += "$pr\.agents\skills"; $cands += "$pr\.dsh\skills" }
   $p = First-Existing $cands
   if ($p) { return $p }
-  return "$Home\.agents\skills"
+  return "$UserHome\.agents\skills"
 }
 function Claude-Dir {
   if ($env:CLAUDE_SKILLS_DIR) { return $env:CLAUDE_SKILLS_DIR }
   $pr = Get-ProjectRoot
-  $cands = @("$Home\.claude\skills")
+  $cands = @("$UserHome\.claude\skills")
   if ($pr) { $cands += "$pr\.claude\skills" }
   $p = First-Existing $cands
   if ($p) { return $p }
-  return "$Home\.claude\skills"
+  return "$UserHome\.claude\skills"
 }
 
-function Codex-Present  { (Get-Command codex -ErrorAction SilentlyContinue) -or (Test-Path "$Home\.codex") }
-function Dsh-Present     { (Get-Command dsh -ErrorAction SilentlyContinue) -or (Test-Path "$Home\.agents") -or (Test-Path "$Home\.dsh") -or [bool]$env:DSH_HOME }
-function Claude-Present  { (Get-Command claude -ErrorAction SilentlyContinue) -or (Test-Path "$Home\.claude") }
+function Codex-Present  { (Get-Command codex -ErrorAction SilentlyContinue) -or (Test-Path "$UserHome\.codex") }
+function Dsh-Present     { (Get-Command dsh -ErrorAction SilentlyContinue) -or (Test-Path "$UserHome\.agents") -or (Test-Path "$UserHome\.dsh") -or [bool]$env:DSH_HOME }
+function Claude-Present  { (Get-Command claude -ErrorAction SilentlyContinue) -or (Test-Path "$UserHome\.claude") }
 
 function Codex-Version { $c = Get-Command codex -ErrorAction SilentlyContinue; if ($c) { & codex --version 2>$null } }
 

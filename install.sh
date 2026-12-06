@@ -64,13 +64,25 @@ cfg_skills_path() {
   expand_home "$p"
 }
 
-# DSH：解析 config.json 里 customSkillDirs 数组的第一个路径
+# DSH：解析 config.json 里 customSkillDirs 数组的第一个路径（容忍跨行，跳过键名本身）
 dsh_custom_dirs() {
-  local dsh_home="${DSH_HOME:-$HOME/.dsh}" cfg="$dsh_home/config.json" m p
+  local dsh_home="${DSH_HOME:-$HOME/.dsh}" cfg="$dsh_home/config.json" p
   [ -f "$cfg" ] || return 1
-  m="$(grep -oE '"customSkillDirs"[[:space:]]*:[[:space:]]*\[[^]]*\]' "$cfg" | head -n1)"
-  [ -n "$m" ] || return 1
-  p="$(printf '%s' "$m" | grep -oE '"[^"]+"' | head -n1 | tr -d '"')"
+  p="$(awk '
+    /"customSkillDirs"/ {
+      f=1
+      i = index($0, "[")
+      if (i > 0) $0 = substr($0, i+1)
+    }
+    f {
+      while (match($0, /"[^"]+"/)) {
+        v = substr($0, RSTART+1, RLENGTH-2)
+        if (v != "customSkillDirs") { print v; exit }
+        $0 = substr($0, RSTART+RLENGTH)
+      }
+    }
+    f && /\]/ { exit }
+  ' "$cfg")"
   [ -n "$p" ] || return 1
   expand_home "$p"
 }
@@ -114,11 +126,17 @@ install_to() {
   if [ -e "$dest" ] && [ "$FORCE" -ne 1 ]; then warn "已存在，跳过（--force 覆盖）: $dest"; return 0; fi
   rm -rf "$dest"
   if [ "$LINK" -eq 1 ]; then
-    ln -s "$SRC_DIR" "$dest" && ok "已链接: $dest -> $SRC_DIR"
+    if ln -s "$SRC_DIR" "$dest"; then
+      ok "已链接: $dest -> $SRC_DIR"
+    else
+      warn "链接失败: $dest"; return 1
+    fi
   else
-    mkdir -p "$dest"
-    cp -R "$SRC_DIR/SKILL.md" "$SRC_DIR/references" "$SRC_DIR/templates" "$SRC_DIR/examples" "$SRC_DIR/LICENSE" "$SRC_DIR/README.md" "$dest"/
-    ok "已复制: $dest"
+    if mkdir -p "$dest" && cp -R "$SRC_DIR/SKILL.md" "$SRC_DIR/references" "$SRC_DIR/templates" "$SRC_DIR/examples" "$SRC_DIR/LICENSE" "$SRC_DIR/README.md" "$dest"/; then
+      ok "已复制: $dest"
+    else
+      warn "复制失败: $dest"; return 1
+    fi
   fi
 }
 
@@ -147,11 +165,11 @@ fi
 
 if [ "$ACTION" = "list" ]; then
   info "探测结果（不安装）："
-  printf '%s\n' "$ROOTS" | while read -r d; do printf '  - %s\n' "$d"; done
+  while read -r d; do printf '  - %s\n' "$d"; done <<< "$ROOTS"
   v="$(codex_version)"; [ -n "$v" ] && info "codex 版本: $v"
   exit 0
 fi
 
-printf '%s\n' "$ROOTS" | while read -r d; do install_to "$d"; done
+while read -r d; do install_to "$d" || exit 1; done <<< "$ROOTS"
 v="$(codex_version)"; [ -n "$v" ] && info "已检测到 codex: $v"
 info "完成。若某平台未识别该 skill，请确认其实际 skills 目录并用 --target-dir 重装。"
