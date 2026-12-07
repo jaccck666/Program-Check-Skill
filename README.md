@@ -34,7 +34,7 @@
 
 ## 安装
 
-通用做法：本质都是「把包含 `SKILL.md` 的目录放进该平台的 skills 目录」。skill 的标识由 `SKILL.md` frontmatter 里的 `name: program-global-checker` 决定。
+通用做法：「把包含 `SKILL.md` 的目录放进该平台的 skills 目录」。skill 的标识由 `SKILL.md` frontmatter 里的 `name: program-global-checker` 决定。
 
 ### 一键安装（推荐，自适应）
 
