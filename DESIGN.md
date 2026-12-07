@@ -7,7 +7,7 @@
 1. GitHub 开源，功能完整的同时保证 skill 可迁移性。
 2. 主体服务对象：DSH、OpenAI Codex、Claude Code；三平台功能等价。
 3. 目的：解决 agent 检验策略缺乏标准范式、导致细节检验死角的痛点。
-4. 定位：纯指导、不以实体产出为目的；提供标准范式与指标要求。
+4. 定位：全面扫描 + 自动修复「必须」问题 + 递归复检到收敛 + 简洁输出；「锦上添花」细节咨询用户。
 
 ## 可迁移性设计
 
@@ -26,10 +26,10 @@
 ├── install.ps1               # 自适应安装脚本（Windows PowerShell）
 ├── references/
 │   ├── dimensions/           # 10 个维度的检查清单（按需加载）
-│   ├── rubric.md             # 严重级 + 证据分级
+│   ├── rubric.md             # 严重级 + 证据分级 + 分流规则
 │   ├── coverage.md           # 覆盖矩阵 + 死角清单
-│   └── report-format.md      # 报告格式
-├── templates/                # 覆盖矩阵 / 报告骨架（可复制）
+│   └── report-format.md      # 简洁输出格式
+├── templates/                # 覆盖矩阵模板（可复制）
 ├── examples/                 # 完整检验示例
 ├── README.md                 # 三平台安装 + 用法
 ├── DESIGN.md                 # 本文档
@@ -44,8 +44,8 @@
 | M2 事实采集 | 项目意图与期望成效 + 骨架盘点 + 组件清单 | SKILL.md |
 | M3 维度检查 | 10 个标准检验维度 | references/dimensions/* |
 | M4 覆盖控制 | 组件×维度矩阵 + 死角清单 | references/coverage.md |
-| M5 定级判定 | 严重级 + 证据分级 | references/rubric.md |
-| M6 报告输出 | 标准对话内报告 | references/report-format.md |
+| M5 定级分流 | 严重级 + 证据分级 + 必须修/锦上添花分流 | references/rubric.md |
+| M6 输出 | 简洁输出（问题/策略/结果/范围/咨询） | references/report-format.md |
 
 ### 10 个检验维度
 
@@ -61,18 +61,18 @@
 - F6 10 维标准检查清单，每项含「检查问题 + 判断标准 + 证据要求」；以事实采集的「项目意图」为整体功能兑现度基线，先整体后单点
 - F7 组件 × 维度覆盖矩阵，强制对每个组件在相关维度上给出结论
 - F8 死角清单，未覆盖项必须显式声明而非静默跳过
-- F9 严重级（Blocker/Critical/Major/Minor/Info）+ 证据分级（confirmed/potential/unverified）
+- F9 严重级（Blocker/Critical/Major/Minor/Info）+ 证据分级（confirmed/potential/unverified），**内部决策用，不外露**
 - F10 按项目类型选维度、按项目规模做风险抽样
-- F11 标准化对话内报告（总判定 + 分级发现 + 覆盖声明 + 风险建议 + 遗留项）
-- F12 默认不落盘、不改代码，除非用户明确要求
-- F13 护栏：不编造证据；事实与判断分离；范围过大先确认
-- F14 修复与复检循环：用户要求按建议修改后，修改完成自动重跑完整检验，直到用户不再要求修改
+- F11 简洁输出（问题 + 修改策略 + 修改结果 + 检验范围 + 待咨询细节）
+- F12 自动修复「必须」问题（Blocker/Critical/Major）；Minor/Info 属锦上添花，咨询用户
+- F13 护栏：不编造证据；事实与判断分离；范围过大先确认；高风险改动先征得同意
+- F14 递归复检收敛：自动修复后重跑完整检验，直到连续两次无「必须」问题
 
 ## 工作流程
 
-### 运行时检验流程（6 阶段）
+### 运行时检验流程（6 阶段 + 递归）
 
-Stage 0 范围确认 → Stage 1 事实采集 → Stage 2 覆盖矩阵 → Stage 3 分维度检查 → Stage 4 死角扫描 → Stage 5 汇总定级 → Stage 6 报告。
+Stage 0 范围确认 → Stage 1 事实采集 → Stage 2 覆盖矩阵 → Stage 3 分维度检查 → Stage 4 死角扫描 → Stage 5 汇总分流 → Stage 6 简洁输出 → 自动修复必须问题 → 递归复检直到连续两次无必须问题。
 
 ### 构建路线
 
