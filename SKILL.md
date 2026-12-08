@@ -1,6 +1,6 @@
 ---
 name: program-global-checker
-description: 'Use for inspection-type requests: whenever the user asks to inspect, review, audit, check, verify, or accept a project, codebase, module, code change, configuration, document, or data — including Chinese trigger words like 检验 / 检查 / 审查 / 审计 / 审核 / 验收. Scans with a no-blind-spot method, auto-fixes mandatory (severe) problems, recursively re-inspects until clean, then reports concisely; consults the user on nice-to-have details.'
+description: 'Use for thorough, whole-project inspection: when the user asks to comprehensively, holistically, or systematically inspect, review, audit, or accept a project or codebase (e.g. 整体检验 / 全面审查 / 系统性审计 / 验收), rather than a one-off narrow check of a single snippet, function, or small change. Applies a no-blind-spot method, auto-fixes mandatory (severe) problems, recursively re-inspects until clean, and reports concisely; consults the user on nice-to-have details.'
 ---
 
 # program-global-checker
@@ -9,9 +9,9 @@ description: 'Use for inspection-type requests: whenever the user asks to inspec
 
 ## 何时使用
 
-- 任何**检验类**请求：检验 / 检查 / 审查 / 审计 / 审核 / 验收 / 排查 / 复查 / review / audit / verify——对象可以是**整个项目、代码库、某个模块、某段代码改动、配置、文档或数据**，范围可大可小。
-- 典型说法：「整体检验一下这个项目」「审查这段代码」「审计这个模块」「验收这个功能」「帮我看看有没有问题 / 隐患 / 死角」「靠不靠谱 / 能不能上线」。
-- **只要出现检验类字眼就应优先考虑本 skill**，不必等到「整体 / 全面」——具体范围由 Stage 0 界定。
+- 用户要求对**整个项目 / 代码库**做「整体性 / 全面 / 系统性 / 端到端」的检验、审查、审计、验收时，才考虑本 skill。
+- 典型说法：「整体检验一下这个项目」「全面审查这个代码库」「系统性审计这个项目」「验收这个项目」。
+- **不适用于**单点、一次性的小检查：如「看看这段代码对不对」「检查这个函数」「review 这个改动 / 这个 diff」「这行语法有没有问题」——这类窄范围检查用不上完整范式，勿过度触发。
 - 本 skill 会**全面扫描 → 自动修复必须问题 → 递归复检到收敛 → 简洁汇报**；「锦上添花」的细节问题会单独咨询，不擅自改。
 
 ## 核心原则
