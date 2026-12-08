@@ -5,7 +5,7 @@ description: 'Use for thorough, whole-project inspection: when the user asks to 
 
 # program-global-checker
 
-> 检验类任务的标准范式：全面扫描、自动修复「必须」问题、递归复检直到收敛、输出简洁。范围从整个项目到单段代码、单份配置皆可。
+> 检验类任务的标准范式：全面扫描、自动修复「必须」问题、递归复检直到收敛、输出简洁。范围面向整个项目 / 代码库。
 
 ## 何时使用
 
@@ -18,20 +18,19 @@ description: 'Use for thorough, whole-project inspection: when the user asks to 
 
 1. **不编造证据**：每条发现必须落到「文件:行 + 观察到的内容」。
 2. **事实与判断分离**：现象（fact）与结论（finding）分开。
-3. **严重级/证据分级是内部决策依据**：只用于 agent 判断「必须修 vs 咨询」，**不作为长篇报告输出给用户**。
-4. **自动修复「必须」问题，咨询「细节」问题**：Blocker / Critical / Major 自动修；Minor / Info（锦上添花、不影响整体功能）**不擅自改**，收集后咨询用户。
+3. **严重级/证据分级是内部决策依据**：只用于 agent 判断「是否修、怎么修」，**不作为长篇报告输出给用户**。
+4. **自动修复看「严重级 × 置信度」**：confirmed 的 Blocker/Critical/Major 自动修；potential 先核实补证据、补到 confirmed 才修、补不到升级咨询；unverified 不擅自改；Minor/Info 一律咨询。
 5. **未覆盖必须声明**（内部）：没查到的组件/维度/路径，显式列出，不静默跳过。
 6. **按需加载**：只加载与当前项目类型相关的维度清单。
 
 ## 术语（内部决策用，不输出给用户）
 
 - 严重级：`Blocker` / `Critical` / `Major` / `Minor` / `Info`（见 references/rubric.md）
-  - **必须修复（自动）**：Blocker / Critical / Major
-  - **锦上添花（咨询）**：Minor / Info
 - 证据分级：`confirmed` / `potential` / `unverified`
+- 分流：按「严重级 × 置信度」二维决策（见 references/rubric.md）
 - 组件（component）、覆盖矩阵：见 references/coverage.md
 
-## 流程（6 个阶段）
+## 流程（Stage 0–6，共 7 阶段）
 
 ### Stage 0 — 范围确认（视输入决定是否询问）
 
@@ -41,18 +40,23 @@ description: 'Use for thorough, whole-project inspection: when the user asks to 
 
 盘点并记录：
 
-- **项目意图与期望成效**：从 README、文档、需求、issue/PR、CHANGELOG、commit 中提炼「承诺清单」——这是「整体功能是否符合预期」的基线。
+- **项目意图与承诺清单**（分三级提炼，作为整体兑现度基线）：
+  - **显式承诺**：README / 文档 / 需求 / CHANGELOG 明说的功能与目标。
+  - **隐含承诺**：由项目类型、命名、入口点隐含的功能。
+  - **推断需求**：从测试用例、CLI/API 签名、配置项反推的实际功能。
+  - **多源交叉**：README + 测试 + CLI/API + commit + issue 一起交叉；「文档有说但代码无佐证」的单列为「可信度存疑」。
 - 语言 / 框架 / 构建工具；目录结构；入口点；依赖清单；配置；测试；CI/CD；文档；License
+- **项目类型标签**：识别项目类型（后端 / 前端 / 移动端 / 数据管线 / CLI 库 / 嵌入式 / ML 等），可为**多个**；在组件清单里给**每个组件打类型标签**。
 
-产出：**项目事实卡 + 组件清单**。
+产出：**项目事实卡（含分级承诺清单）+ 带类型标签的组件清单**。
 
 ### Stage 2 — 制定检验计划（覆盖矩阵）
 
-把「组件清单 × 相关维度」映射成覆盖矩阵（模板见 templates/coverage-matrix.md）。不相关标 N/A；大项目可风险抽样但须声明。
+把「组件清单 × 相关维度」映射成覆盖矩阵（模板见 templates/coverage-matrix.md）。不相关标 N/A；大项目按 references/coverage.md 的「风险抽样」方法抽样，并声明抽了哪些、为什么、哪些没抽。
 
 ### Stage 3 — 分维度逐项检查（主循环）
 
-按 references/dimensions/ 清单逐维度执行。**先整体后单点**：维度 02 先对照「承诺清单」做整体功能兑现度检验，再逐点核对。每条发现（内部记录）：
+按 references/dimensions/ 清单逐维度执行，并按**组件类型标签**套用对应检查项（后端组件用后端项、前端组件用前端项）。**先整体后单点**：维度 02 先对照「承诺清单」做整体功能兑现度检验，再逐点核对。每条发现（内部记录）：
 
 ```
 [发现] <一句话结论>  位置: <文件:行>  分级: confirmed|potential|unverified  严重级: Blocker|Critical|Major|Minor|Info
@@ -66,10 +70,12 @@ description: 'Use for thorough, whole-project inspection: when the user asks to 
 
 ### Stage 5 — 汇总分流（内部）
 
-合并去重、按严重级分组，并**分流**：
+合并去重，按「严重级 × 置信度」二维分流（见 references/rubric.md）：
 
-- **必须修复**（Blocker / Critical / Major）→ 进入自动修复
-- **锦上添花**（Minor / Info）→ 记入「待咨询清单」，不自动改
+- **confirmed + 必须级**（Blocker/Critical/Major）→ 自动修复
+- **potential + 必须级** → 先定向核实补证据，补到 confirmed 才修，补不到升级咨询
+- **unverified（任意级）** → 不擅自改，咨询 + 给补证据路径
+- **Minor / Info（任意置信度）** → 记入待咨询清单
 
 ### Stage 6 — 简洁输出
 
@@ -77,11 +83,14 @@ description: 'Use for thorough, whole-project inspection: when the user asks to 
 
 ## 自动修复与递归复检（fix → re-inspect → 收敛）
 
-1. 扫描后**自动修复**所有「必须」问题（Blocker/Critical/Major）；「锦上添花」问题（Minor/Info）记入待咨询清单，**不擅自改**。
+1. 扫描后按「严重级 × 置信度」分流（见 references/rubric.md）自动修复应修的问题；Minor/Info 及低置信度问题记入待咨询清单。
 2. 修复完成后**自动重新执行本 skill 完整流程**（递归：Stage 0–6 全重跑，事实重采、覆盖矩阵重建、死角重扫）。
-3. **收敛条件**：**连续两次**复检都不再发现「必须」问题（只剩 Minor/Info 或已无问题），即认为检验成功跑完，停止递归。
-4. 收敛后，一次性把「锦上添花」细节问题列出**咨询用户**是否修改。
-5. 每轮基于当前文件事实重采，不沿用上轮记忆结论（内部写清本轮相对上轮的变化）。
+3. **独立复检**：每轮复检由独立上下文的第二检查者（subagent）执行，采用**对抗式**——主动找「上轮修复引入的新问题 / 漏报的残留」，而非确认式。
+4. **证据核对**：每处「必须修复」附可执行证据（测试通过 / 命令输出 / 静态检查），复检核对证据而非重读代码。
+5. **收敛条件**：**连续两次**复检都不再发现「必须」问题（只剩 Minor/Info 或低置信度项或已无问题）即收敛，停止递归。
+6. **外部信号（辅助）**：收敛时在原有条件基础上，补充 test/lint/build 结果或独立复核作参考校验（辅助，不设硬门槛）。
+7. 收敛后，一次性把「锦上添花」细节问题列出**咨询用户**；低置信度高危项给出「补证据路径」。
+8. 每轮基于当前文件事实重采，不沿用上轮记忆结论（内部写清本轮相对上轮的变化）。
 
 ## 何时停下来确认
 
@@ -93,8 +102,8 @@ description: 'Use for thorough, whole-project inspection: when the user asks to 
 ## 资源
 
 - references/dimensions/ —— 各维度检查清单（相对本目录解析）
-- references/rubric.md —— 严重级 + 证据分级 + 分流规则
-- references/coverage.md —— 覆盖矩阵 + 死角清单
+- references/rubric.md —— 严重级 + 证据分级 + 二维分流规则
+- references/coverage.md —— 覆盖矩阵 + 死角清单 + 风险抽样
 - references/report-format.md —— 简洁输出格式
 - templates/ —— 覆盖矩阵模板（可复制）
 - examples/ —— 一次完整检验的示例

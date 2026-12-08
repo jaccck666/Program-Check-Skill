@@ -14,25 +14,25 @@
 
 ## Stage 3–4 — 扫描发现（内部记录）
 
-- #1 Blocker：订单金额拼接 SQL（`orders.py:42`）
-- #2 Critical：数据库连接异常被吞（`db.py:18`）
-- #3 Blocker：`.env` 含密钥已入库（`.env:3`）
-- #4 Major：订单列表无分页（`orders.py:28`）
-- #5 Major：测试仅覆盖 happy path（`tests/`）
-- #6 Minor：无 CHANGELOG —— **锦上添花，待咨询**
-- #7 unverified：支付回调签名无法确认 —— 待确认
-- #8 Major：承诺的「对账」功能未实现（整体兑现度）
+- #1 Blocker（confirmed）：订单金额拼接 SQL（`orders.py:42`）
+- #2 Critical（confirmed）：数据库连接异常被吞（`db.py:18`）
+- #3 Blocker（confirmed）：`.env` 含密钥已入库（`.env:3`）
+- #4 Major（confirmed）：订单列表无分页（`orders.py:28`）
+- #5 Major（confirmed）：测试仅覆盖 happy path（`tests/`）
+- #6 Minor（confirmed）：无 CHANGELOG —— **锦上添花，待咨询**
+- #7 unverified：支付回调签名无法确认 —— 待确认（无严重级，需平台文档）
+- #8 Major（confirmed）：承诺的「对账」功能未实现（整体兑现度）
 
 ## Stage 5 — 汇总分流
 
-- **必须修复（自动）**：#1 #2 #3 #4 #5 #8
+- **confirmed + 必须级（自动修复）**：#1 #2 #3 #4 #5 #8
 - **锦上添花（咨询）**：#6
-- **无法验证**：#7
+- **unverified（咨询 + 补证据路径）**：#7
 
 ## 自动修复 + 递归复检
 
 - **第 1 轮修复**：参数化 #1、#2 改快速失败、移除 `.env` 并轮换密钥(#3)、加分页 #4、补边界测试 #5、补对账模块 #8。
-- **复检第 1 轮**：发现 #8 修复引入新问题——对账模块缺事务（新增 Major #8'），继续修。
+- **复检第 1 轮**：发现 #8 修复引入新问题——对账模块缺事务（新增 Major #8'，confirmed），继续修。
 - **复检第 2 轮**：无「必须」问题（只剩 #6 Minor 待咨询、#7 unverified）。
 - **复检第 3 轮**：仍无「必须」问题 → **连续两次干净，收敛**。
 
